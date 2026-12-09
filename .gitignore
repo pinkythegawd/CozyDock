@@ -1,0 +1,9 @@
+build/
+CozyDock.3dsx
+CozyDock.elf
+CozyDock.smdh
+CozyDock.cia
+CozyDock.map
+*.o
+*.d
+romfs/
