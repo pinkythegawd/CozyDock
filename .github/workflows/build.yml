@@ -19,12 +19,17 @@ jobs:
 
       - name: Install 3DS library dependencies
         run: |
-          sudo dkp-pacman -Sy --noconfirm \
-            3ds-mpg123 \
-            3ds-curl \
-            3ds-mbedtls \
-            3ds-jansson \
-            3ds-zlib
+          # pkg.devkitpro.org sits behind Cloudflare and sometimes 403s CI
+          # runners — retry a few times with backoff.
+          for i in 1 2 3 4 5; do
+            if sudo dkp-pacman -Sy --noconfirm --disable-download-timeout \
+              3ds-mpg123 3ds-curl 3ds-mbedtls 3ds-jansson 3ds-zlib; then
+              break
+            fi
+            echo "Attempt $i failed, retrying in 20s..."
+            sleep 20
+          done
+          sudo dkp-pacman -Q 3ds-mpg123 3ds-curl 3ds-mbedtls 3ds-jansson 3ds-zlib
 
       - name: Fetch makerom & bannertool (no longer packaged by devkitPro)
         run: |
