@@ -47,7 +47,7 @@ jobs:
           g++ -O2 -std=c++17 -DVERSION=\"1.2.3\" \
             -DSTBI_ONLY_PNG -DSTBI_NO_LINEAR -DSTBI_NO_STDIO \
             -DSTB_VORBIS_NO_PUSHDATA_API -DSTB_VORBIS_NO_STDIO \
-            -DDR_WAV_NO_STDIO -I/tmp/bt/source \
+            -DDR_WAV_NO_STDIO -I/tmp/bt/source -I/tmp/bt/source/pc \
             /tmp/bt/source/main.cpp /tmp/bt/source/log.cpp \
             /tmp/bt/source/types.cpp /tmp/bt/source/utils.cpp \
             /tmp/bt/source/3ds/cbmd.cpp /tmp/bt/source/3ds/cwav.cpp \
