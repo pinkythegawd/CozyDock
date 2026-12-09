@@ -31,18 +31,21 @@ jobs:
           done
           sudo dkp-pacman -Q 3ds-mpg123 3ds-curl 3ds-mbedtls 3ds-jansson 3ds-zlib
 
-      - name: Fetch makerom & build bannertool (no longer packaged by devkitPro)
+      - name: Build makerom & bannertool from source (no longer packaged by devkitPro)
         run: |
-          # makerom: official prebuilt Ubuntu binary works fine in the container.
+          # Neither tool is packaged by devkitPro anymore, and the official
+          # prebuilts need a newer glibc than the devkitARM container (Debian
+          # bookworm) — so build both from source against the container's libc.
+          apt-get update -qq && apt-get install -y -qq build-essential >/dev/null
           mkdir -p "$HOME/tools"
-          curl -fsSL -o /tmp/makerom.zip \
-            https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip
-          python3 -c "import zipfile; zipfile.ZipFile('/tmp/makerom.zip').extractall('$HOME/tools')"
-          chmod +x "$HOME/tools/makerom"
 
-          # bannertool: the 1.2.3 prebuilt needs a newer glibc than the
-          # devkitARM container (Debian bookworm), so build it from source.
-          # Fully self-contained (bundled stb/dr_wav headers), plain g++ build.
+          git clone --depth 1 --branch makerom-v0.19.0 \
+            https://github.com/3DSGuy/Project_CTR /tmp/mkr
+          make -C /tmp/mkr/makerom -j$(nproc) deps >/dev/null
+          make -C /tmp/mkr/makerom -j$(nproc) >/dev/null
+          cp /tmp/mkr/makerom/bin/makerom "$HOME/tools/"
+          "$HOME/tools/makerom" 2>&1 | head -1 && echo "makerom OK"
+
           git clone --depth 1 https://github.com/carstene1ns/3ds-bannertool /tmp/bt
           g++ -O2 -std=c++17 -DVERSION=\"1.2.3\" \
             -DSTBI_ONLY_PNG -DSTBI_NO_LINEAR -DSTBI_NO_STDIO \
